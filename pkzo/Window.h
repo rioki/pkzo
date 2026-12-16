@@ -20,126 +20,93 @@
 // SOFTWARE.
 
 #pragma once
+#include <pkzo/config.h>
 
 #include <functional>
+#include <memory>
 
 #include <glm/glm.hpp>
 #include <rsig/rsig.h>
-#include <SDL3/SDL.h>
 
-#include "api.h"
+#include "sdl_fwd.h"
 #include "SdlSentry.h"
-#include "GraphicContext.h"
 
 namespace pkzo
 {
-    class MemoryTexture;
-
-    //! Window display state.
-    enum class WindowState : Uint64
-    {
-        WINDOW     = 0ULL,                    //!< Normal windowed mode.
-        FULLSCREEN = SDL_WINDOW_FULLSCREEN,   //!< Exclusive fullscreen mode.
-        MINIMIZED  = SDL_WINDOW_MINIMIZED,    //!< Minimized to taskbar.
-        MAXIMIZED  = SDL_WINDOW_MAXIMIZED     //!< Maximized to fill the desktop.
-    };
+    class GlContext;
 
     //! Application window.
     //!
     //! Window manages an OS window with an associated graphics context.
-    class PKZO_EXPORT Window
+    class PKZO_API Window
     {
     public:
-        //! Window initialization parameters.
-        struct Init
+        static constexpr auto CENTER_POSITION    = glm::ivec2(std::numeric_limits<int>::min());
+        static constexpr auto UNDEFINED_POSITION = glm::ivec2(std::numeric_limits<int>::min() + 1);
+
+        enum class State
         {
-            std::string title = "Pkzo";                 //!< Window title bar text.
-            glm::uvec2  size  = glm::uvec2(800u, 600u); //!< Initial window size in pixels.
-            WindowState state = WindowState::WINDOW;    //!< Initial display state.
-            Api         api   = Api::OPENGL;            //!< Graphics API to use.
+            WINDOW,
+            FULLSCREEN,
+            MINIMIZED,
+            MAXIMIZED
         };
 
-        //! Construct and open a window.
-        //!
-        //! @param init  Initialization parameters.
-        Window(Init init);
+        enum class Api
+        {
+            OPENGL
+        };
+
+        struct Specs
+        {
+            std::string title      = "Pkzo";
+            glm::uvec2  size       = glm::uvec2(800u, 600u);
+            glm::ivec2  position   = UNDEFINED_POSITION;
+            State       state      = State::WINDOW;
+            bool        resizable  = true;
+            bool        borderless = false;
+            bool        visible    = true;
+            Api         api        = Api::OPENGL;
+        };
+
+        Window(Specs specs);
 
         //! Close the window and release all associated resources.
         ~Window();
 
-        //! Get the window title.
-        //!
-        //! @returns The window title bar text.
-        [[nodiscard]]
         std::string get_title() const;
+        void set_title(const std::string& value);
 
-        //! Get the current window size in pixels.
-        //!
-        //! @returns The window size as (width, height).
-        [[nodiscard]]
         glm::uvec2 get_size() const;
+        void set_size(glm::uvec2 value);
 
-        //! Set the window size in pixels.
-        //!
-        //! @param value  The desired size as (width, height).
-        void set_size(const glm::uvec2& value);
-
-        //! Get the drawable resolution of the window.
-        //!
-        //! This may differ from get_size() on high-DPI displays where
-        //! the framebuffer is larger than the logical window size.
-        //!
-        //! @returns The framebuffer resolution as (width, height).
-        [[nodiscard]]
         glm::uvec2 get_resolution() const;
+        float get_display_scale() const;
+        float get_pixel_density() const;
 
-        //! Get the current display state of the window.
-        //!
-        //! @returns The current WindowState.
-        [[nodiscard]]
-        WindowState get_state() const;
+        glm::ivec2 get_position() const;
+        void set_position(glm::ivec2 value);
 
-        //! Get the API this window uses.
-        Api get_api() const;
+        State get_state() const;
+        void set_state(State value);
 
-        //! Check whether the window is in fullscreen mode.
-        //!
-        //! @returns True if the window is fullscreen, false otherwise.
-        [[nodiscard]]
-        bool get_fullscreen() const;
+        bool is_resizable() const;
+        void set_resizable(bool value);
 
-        //! Set fullscreen mode.
-        //!
-        //! @param value  True to enter fullscreen, false to return to windowed mode.
-        void set_fullscreen(bool value);
+        bool is_borderless() const;
+        void set_borderless(bool value);
 
-        //! Capture the mouse, confining it to this window.
-        //!
-        //! While captured, the cursor is hidden and mouse motion is delivered
-        //! as relative events. Call release_mouse() to restore normal behavior.
-        void capture_mouse();
+        bool is_visible() const;
+        void set_visible(bool value);
 
-        //! Release a previously captured mouse.
-        void release_mouse();
-
-        //! Register a callback to be invoked each frame when the window is drawn.
-        //!
-        //! @param handler  Callback receiving the window's GraphicContext.
-        //! @returns A connection object representing the registered handler.
-        rsig::connection on_draw(const std::function<void (GraphicContext&)>& handler);
-
-        //! Take a screenshot of the window.
-        std::shared_ptr<MemoryTexture> screenshot() const;
-
-        //! Render a frame, invoking all registered draw callbacks.
-        void draw();
+        bool has_focus() const;
+        void raise();
 
     private:
-        SdlSentry                       sdl_sentry = SdlSentry{SdlSubsystem::VIDEO | SdlSubsystem::EVENTS};
-        SDL_Window*                     window     = nullptr;
-        std::unique_ptr<GraphicContext> graphic_context;
+        SdlSentry                  sdl_sentry = SdlSentry{SdlSentry::Subsystem::VIDEO | SdlSentry::Subsystem::EVENTS};
+        SDL_Window*                window     = nullptr;
+        std::unique_ptr<GlContext> gl_context;
 
-        rsig::signal<GraphicContext&> draw_signal;
 
         Window(const Window&) = delete;
         Window& operator = (const Window&) = delete;

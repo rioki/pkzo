@@ -19,18 +19,37 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "pch.h"
-
 #include "SdlSentry.h"
 
+#include <SDL3/SDL.h>
+
 #include <stdexcept>
+#include <utility>
 
 namespace pkzo
 {
-    SdlSentry::SdlSentry(SdlSubsystem s)
+    auto to_sdl(SdlSentry::Subsystem subsystem)
+    {
+        using enum SdlSentry::Subsystem;
+
+        auto flags = SDL_InitFlags{0};
+
+        if ((subsystem & AUDIO)    == AUDIO)    flags |= SDL_INIT_AUDIO;
+        if ((subsystem & VIDEO)    == VIDEO)    flags |= SDL_INIT_VIDEO;
+        if ((subsystem & JOYSTICK) == JOYSTICK) flags |= SDL_INIT_JOYSTICK;
+        if ((subsystem & HAPTIC)   == HAPTIC)   flags |= SDL_INIT_HAPTIC;
+        if ((subsystem & GAMEPAD)  == GAMEPAD)  flags |= SDL_INIT_GAMEPAD;
+        if ((subsystem & EVENTS)   == EVENTS)   flags |= SDL_INIT_EVENTS;
+        if ((subsystem & SENSOR)   == SENSOR)   flags |= SDL_INIT_SENSOR;
+        if ((subsystem & CAMERA)   == CAMERA)   flags |= SDL_INIT_CAMERA;
+
+        return flags;
+    }
+
+    SdlSentry::SdlSentry(Subsystem s)
     : subsystem(s)
     {
-        auto result = SDL_InitSubSystem(std::to_underlying(subsystem));
+        auto result = SDL_InitSubSystem(to_sdl(subsystem));
         if (result == false)
         {
             throw std::runtime_error(SDL_GetError());
@@ -39,6 +58,6 @@ namespace pkzo
 
     SdlSentry::~SdlSentry()
     {
-        SDL_QuitSubSystem(std::to_underlying(subsystem));
+        SDL_QuitSubSystem(to_sdl(subsystem));
     }
 }

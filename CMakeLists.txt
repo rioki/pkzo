@@ -1,89 +1,95 @@
-cmake_minimum_required(VERSION 3.21)
-project(pkzo VERSION 0.0.1 LANGUAGES CXX)
-
-include(GNUInstallDirs)
-include(CMakePackageConfigHelpers)
+cmake_minimum_required(VERSION 4.2)
+project(pkzo VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_SHARED_LIBRARY_PREFIX)
-set(CMAKE_STATIC_LIBRARY_PREFIX)
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 
-find_path(RSIG_INCLUDE_DIRS "rsig/rsig.h")
-find_path(TINYFORMAT_INCLUDE_DIRS "tinyformat.h")
-
-find_package(assimp CONFIG REQUIRED)
-find_package(Bullet CONFIG REQUIRED)
-find_package(fkYAML CONFIG REQUIRED)
-find_package(freeimage CONFIG REQUIRED)
-find_package(Freetype REQUIRED)
-find_package(GLEW CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
-find_package(Iconv REQUIRED)
-find_package(magic_enum CONFIG REQUIRED)
-find_package(nlohmann_json CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
+find_package(magic_enum CONFIG REQUIRED)
 
-# pkzo
+find_path(RSIG_INCLUDE_DIRS "rsig/rsig.h" REQUIRED)
+find_path(TINYFORMAT_INCLUDE_DIRS "tinyformat.h" REQUIRED)
 
-file(GLOB PKZO_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/pkzo/*.cpp")
-add_library(pkzo SHARED ${PKZO_SOURCES})
-target_precompile_headers(pkzo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pkzo/pch.h")
+include(CTest)
 
-target_compile_definitions(pkzo PRIVATE BUILD_PKZO STRCONV_DLL BUILD_STRCONV)
+# pkzo library
+set(PKZO_HEADERS
+    "${CMAKE_CURRENT_BINARY_DIR}/pkzo/config.h"
+    pkzo/Window.h
+    pkzo/Mouse.h
+    pkzo/Keyboard.h
+    pkzo/Texture.h
+    pkzo/events.h
+    pkzo/dialogs.h
+)
 
-target_include_directories(pkzo
-  PUBLIC
+add_library(pkzo
+    pkzo/SdlSentry.cpp
+    pkzo/Window.cpp
+    pkzo/GlContext.cpp
+)
+add_library(pkzo::pkzo ALIAS pkzo)
+get_target_property(PKZO_LIBRARY_TYPE pkzo TYPE)
+set(PKZO_STATIC OFF)
+if(PKZO_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
+    set(PKZO_STATIC ON)
+endif()
+configure_file(pkzo/config.h.in pkzo/config.h @ONLY)
+
+target_compile_features(pkzo PUBLIC cxx_std_23)
+target_include_directories(pkzo PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    $<INSTALL_INTERFACE:include>
 )
+target_compile_definitions(pkzo PRIVATE PKZO_BUILD)
+target_link_libraries(pkzo PUBLIC glm::glm SDL3::SDL3 magic_enum::magic_enum)
+set_target_properties(pkzo PROPERTIES PUBLIC_HEADER "${PKZO_HEADERS}")
 
-target_include_directories(pkzo PRIVATE ${RSIG_INCLUDE_DIRS} ${TINYFORMAT_INCLUDE_DIRS})
+# pkzo test
+if(BUILD_TESTING)
+    find_package(GTest CONFIG REQUIRED)
+    include(GoogleTest)
 
-target_link_libraries(pkzo PUBLIC glm::glm)
-target_link_libraries(pkzo PUBLIC magic_enum::magic_enum)
-
-target_link_libraries(pkzo PRIVATE Freetype::Freetype)
-target_link_libraries(pkzo PRIVATE freeimage::FreeImage freeimage::FreeImagePlus)
-target_link_libraries(pkzo PRIVATE GLEW::GLEW)
-target_link_libraries(pkzo PRIVATE Iconv::Iconv)
-target_link_libraries(pkzo PRIVATE SDL3::SDL3)
-target_link_libraries(pkzo PRIVATE assimp::assimp)
-target_link_libraries(pkzo PRIVATE ${BULLET_LIBRARIES})
-target_link_libraries(pkzo PRIVATE fkYAML::fkYAML)
-target_link_libraries(pkzo PRIVATE nlohmann_json::nlohmann_json)
-
-# package config
-write_basic_package_version_file(
-  "${PROJECT_BINARY_DIR}/pkzoConfigVersion.cmake"
-  COMPATIBILITY SameMajorVersion
-)
-
-configure_package_config_file(
-  "${PROJECT_SOURCE_DIR}/pkzoConfig.cmake.in"
-  "${PROJECT_BINARY_DIR}/pkzoConfig.cmake"
-  INSTALL_DESTINATION "share/pkzo"
-)
+    add_executable(pkzo-test
+        pkzo-test/test_window.cpp
+    )
+    target_link_libraries(pkzo-test PRIVATE
+        pkzo
+        GTest::gtest_main
+    )
+    target_compile_definitions(pkzo-test PRIVATE TEST_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/pkzo-test")
+    gtest_discover_tests(pkzo-test)
+endif()
 
 # install
-install(TARGETS pkzo
+install(
+  TARGETS pkzo
   EXPORT pkzoTargets
-  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  RUNTIME DESTINATION bin
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
+  PUBLIC_HEADER DESTINATION include/pkzo
 )
 
-install(DIRECTORY pkzo/   DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pkzo"   FILES_MATCHING PATTERN "*.h")
+include(CMakePackageConfigHelpers)
+write_basic_package_version_file("${PROJECT_BINARY_DIR}/pkzoConfigVersion.cmake"
+                                 COMPATIBILITY SameMajorVersion)
+
+configure_package_config_file(${PROJECT_SOURCE_DIR}/pkzoConfig.cmake.in
+                                pkzoConfig.cmake
+                                INSTALL_DESTINATION share/pkzo)
 
 install(FILES
-  "${PROJECT_BINARY_DIR}/pkzoConfig.cmake"
-  "${PROJECT_BINARY_DIR}/pkzoConfigVersion.cmake"
-  DESTINATION "share/pkzo"
+        "${PROJECT_BINARY_DIR}/pkzoConfig.cmake"
+        "${PROJECT_BINARY_DIR}/pkzoConfigVersion.cmake"
+        DESTINATION share/pkzo
 )
 
 install(EXPORT pkzoTargets
-  NAMESPACE pkzo::
-  DESTINATION "share/pkzo"
+        NAMESPACE pkzo::
+        DESTINATION share/pkzo
 )

@@ -19,128 +19,219 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "pch.h"
-
 #include "Window.h"
 
 #include <SDL3/SDL.h>
-
 #include <tinyformat.h>
+
+#include "stdng.h"
+#include "GlContext.h"
 
 namespace pkzo
 {
-    Window::Window(Init init)
+    int to_sdl_position(int position)
     {
-        auto flags = std::to_underlying(init.api)
-                   | std::to_underlying(init.state);
-        window = SDL_CreateWindow(init.title.data(), init.size.x, init.size.y, flags);
+        if (position == Window::CENTER_POSITION.x)
+        {
+            return SDL_WINDOWPOS_CENTERED;
+        }
+
+        if (position == Window::UNDEFINED_POSITION.x)
+        {
+            return SDL_WINDOWPOS_UNDEFINED;
+        }
+
+        return position;
+    }
+
+    Window::Window(Specs specs)
+    {
+        auto props = SDL_CreateProperties();
+        if (props == 0)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        auto props_cleanup = stdng::scope_exit([&] {
+            SDL_DestroyProperties(props);
+        });
+
+        SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING,                specs.title.c_str());
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER,                specs.size.x);
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER,               specs.size.y);
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER,                    to_sdl_position(specs.position.x));
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER,                    to_sdl_position(specs.position.y));
+
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_RESIZABLE_BOOLEAN,          specs.resizable);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN,         specs.borderless);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_HIDDEN_BOOLEAN,             !specs.visible);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_HIGH_PIXEL_DENSITY_BOOLEAN, true);
+
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN,         specs.state == State::FULLSCREEN);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MINIMIZED_BOOLEAN,          specs.state == State::MINIMIZED);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN,          specs.state == State::MAXIMIZED);
+
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN,             specs.api == Api::OPENGL);
+
+        window = SDL_CreateWindowWithProperties(props);
         if (window == nullptr)
         {
             throw std::runtime_error(SDL_GetError());
         }
 
-        graphic_context = GraphicContext::create(init.api, window);
+        auto window_cleanup = stdng::scope_fail([&] {
+            SDL_DestroyWindow(window);
+        });
+
+        if (specs.api == Api::OPENGL)
+        {
+            gl_context = std::make_unique<GlContext>(window);
+        }
     }
 
     Window::~Window()
     {
-        graphic_context = nullptr;
+        gl_context = nullptr;
         SDL_DestroyWindow(window);
     }
 
     std::string Window::get_title() const
     {
-        auto title = SDL_GetWindowTitle(window);
-        return title != nullptr ? std::string(title) : std::string{};
+        return SDL_GetWindowTitle(window);
+    }
+
+    void Window::set_title(const std::string& title)
+    {
+        auto r = SDL_SetWindowTitle(window, title.c_str());
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
     }
 
     glm::uvec2 Window::get_size() const
     {
-        int w, h;
-        SDL_GetWindowSize(window, &w, &h);
-        return {static_cast<unsigned int>(w), static_cast<unsigned int>(h)};
+        auto size = glm::ivec2{};
+        auto r = SDL_GetWindowSize(window, &size.x, &size.y);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        return glm::uvec2(size);
     }
 
-    void Window::set_size(const glm::uvec2& value)
+    void Window::set_size(glm::uvec2 value)
     {
-        SDL_SetWindowSize(window, value.x, value.y);
+        auto r = SDL_SetWindowSize(window, value.x, value.y);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+    }
+
+    glm::ivec2 Window::get_position() const
+    {
+        auto position = glm::ivec2{};
+        auto r = SDL_GetWindowPosition(window, &position.x, &position.y);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        return position;
+    }
+
+    void Window::set_position(glm::ivec2 value)
+    {
+        auto r = SDL_SetWindowPosition(window, to_sdl_position(value.x), to_sdl_position(value.y));
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
     }
 
     glm::uvec2 Window::get_resolution() const
     {
-        int w, h;
-        SDL_GetWindowSizeInPixels(window, &w, &h);
-        return {static_cast<unsigned int>(w), static_cast<unsigned int>(h)};
-    }
-
-    WindowState Window::get_state() const
-    {
-        auto flags = SDL_GetWindowFlags(window);
-        if (flags & SDL_WINDOW_FULLSCREEN)
+        auto size = glm::ivec2{};
+        auto r = SDL_GetWindowSizeInPixels(window, &size.x, &size.y);
+        if (!r)
         {
-            return WindowState::FULLSCREEN;
+            throw std::runtime_error(SDL_GetError());
         }
-        else if (flags & SDL_WINDOW_MINIMIZED)
+        return glm::uvec2(size);
+    }
+
+    float Window::get_display_scale() const
+    {
+        auto scale = SDL_GetWindowDisplayScale(window);
+        if (scale < 0.0f)
         {
-            return WindowState::MINIMIZED;
+            throw std::runtime_error(SDL_GetError());
         }
-        else if (flags & SDL_WINDOW_MAXIMIZED)
+        return scale;
+    }
+
+    float Window::get_pixel_density() const
+    {
+        auto density = SDL_GetWindowPixelDensity(window);
+        if (density < 0.0f)
         {
-            return WindowState::MAXIMIZED;
+            throw std::runtime_error(SDL_GetError());
         }
-        else
+        return density;
+    }
+
+    bool Window::is_resizable() const
+    {
+        return (SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE) != 0;
+    }
+
+    void Window::set_resizable(bool value)
+    {
+        auto r = SDL_SetWindowResizable(window, value);
+        if (!r)
         {
-            return WindowState::WINDOW;
+            throw std::runtime_error(SDL_GetError());
         }
     }
 
-    Api Window::get_api() const
+    bool Window::is_borderless() const
     {
-        return graphic_context->get_api();
+        return (SDL_GetWindowFlags(window) & SDL_WINDOW_BORDERLESS) != 0;
     }
 
-    bool Window::get_fullscreen() const
+    void Window::set_borderless(bool value)
     {
-        return get_state() == WindowState::FULLSCREEN;
+        auto r = SDL_SetWindowBordered(window, !value);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
     }
 
-    void Window::set_fullscreen(bool value)
+    bool Window::is_visible() const
     {
-        SDL_SetWindowFullscreen(window, value);
+        return (SDL_GetWindowFlags(window) & SDL_WINDOW_HIDDEN) == 0;
     }
 
-    void Window::capture_mouse()
+    void Window::set_visible(bool visible)
     {
-        SDL_SetWindowRelativeMouseMode(window, true);
+        auto r = visible ? SDL_ShowWindow(window) : SDL_HideWindow(window);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
     }
 
-    void Window::release_mouse()
+    bool Window::has_focus() const
     {
-        SDL_SetWindowRelativeMouseMode(window, false);
+        return (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS) != 0;
     }
 
-    std::shared_ptr<MemoryTexture> Window::screenshot() const
+    void Window::raise()
     {
-        graphic_context->set_viewport({
-            .size = get_resolution()
-        });
-        return graphic_context->screenshot();
-    }
-
-    rsig::connection Window::on_draw(const std::function<void (GraphicContext&)>& handler)
-    {
-        return draw_signal.connect(handler);
-    }
-
-    void Window::draw()
-    {
-        graphic_context->set_viewport({
-            .size = get_resolution()
-        });
-        graphic_context->clear_screen();
-
-        draw_signal.emit(*graphic_context);
-
-        graphic_context->swap_buffers();
+        auto r = SDL_RaiseWindow(window);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
     }
 }

@@ -20,46 +20,41 @@
 // SOFTWARE.
 
 #pragma once
+#include <pkzo/config.h>
 
-#include <SDL3/SDL.h>
-#include <magic_enum/magic_enum.hpp>
+#include <magic_enum/magic_enum_bitwise.hpp>
+#include "stdng.h"
 
-#include "api.h"
+struct SDL_Window;
+struct SDL_GLContextState;
+using SDL_GLContext = SDL_GLContextState*;
+union SDL_Event;
 
 namespace pkzo
 {
     using namespace magic_enum::bitwise_operators;
 
-    //! Subsystem
-    //!
-    //! @note Bitwise operators are defined for this enum, you may
-    //! combine systems with the | operator.
-    enum class SdlSubsystem : SDL_InitFlags
-    {
-        AUDIO     = SDL_INIT_AUDIO,
-        VIDEO     = SDL_INIT_VIDEO,
-        JOYSTICK  = SDL_INIT_JOYSTICK,
-        HAPTIC    = SDL_INIT_HAPTIC,
-        GAMEPAD   = SDL_INIT_GAMEPAD,
-        EVENTS    = SDL_INIT_EVENTS,
-        SENSOR    = SDL_INIT_SENSOR,
-        CAMERA    = SDL_INIT_CAMERA
-    };
-
-    //! Utility to initialize and cleanup SDL systems.
-    //!
-    //! SDL's subsytems are reference counted so use in an RAII way.
-    class PKZO_EXPORT SdlSentry
+    class PKZO_API SdlSentry
     {
     public:
-        //! Initialize the given SDL subsystems.
-        explicit SdlSentry(SdlSubsystem subsystem);
+        enum class Subsystem
+        {
+            AUDIO    = stdng::bit(0),
+            VIDEO    = stdng::bit(1),
+            JOYSTICK = stdng::bit(2),
+            HAPTIC   = stdng::bit(3),
+            GAMEPAD  = stdng::bit(4),
+            EVENTS   = stdng::bit(5),
+            SENSOR   = stdng::bit(6),
+            CAMERA   = stdng::bit(7)
+        };
 
-        //! Cleanup the given SDL subsystems.
+
+        explicit SdlSentry(Subsystem subsystem);
         ~SdlSentry();
 
     private:
-        SdlSubsystem subsystem;
+        Subsystem subsystem;
 
         SdlSentry(const SdlSentry&) = delete;
         SdlSentry& operator = (const SdlSentry&) = delete;

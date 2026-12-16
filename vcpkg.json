@@ -1,24 +1,19 @@
 {
   "name": "pkzo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "dependencies": [
-    "assimp",
-    {
-      "name": "bullet3",
-      "features": [ "multithreading" ]
-    },
-    "freeimage",
-    "freetype",
-    "fkyaml",
     "glm",
-    "glew",
-	"gtest",
+	  "gtest",
     "rsig",
     "tinyformat",
-    "libiconv",
     "magic-enum",
-    "nlohmann-json",
-    "sdl3",
-    "ezrc"
+    {
+      "name": "sdl3",
+      "default-features": false,
+      "features": [
+        { "name": "alsa", "platform": "linux" },
+        { "name": "x11", "platform": "linux" }
+      ]
+    }
   ]
 }

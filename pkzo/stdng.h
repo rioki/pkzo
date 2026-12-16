@@ -1,38 +1,60 @@
 // C++ Standard Next Generation
 // Stuff that will be in the C++ standard, but available today.
-// Copyright 2025 Sean Farrell <sean.farrell@rioki.org>
+// Copyright 2025-2026 Sean Farrell <sean.farrell@rioki.org>
 //
-// This program is free software. It comes without any warranty, to
-// the extent permitted by applicable law. You can redistribute it
-// and/or modify it under the terms of the Do What The Fuck You Want
-// To Public License, Version 2, as published by Sam Hocevar. See
-// http://www.wtfpl.net/ for more details.
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
 
 #pragma once
 
-#include <string.h>
+#include <concepts>
+#include <exception>
+#include <filesystem>
 #include <memory>
+#include <string>
 #include <type_traits>
 #include <utility>
-#include <tuple>
-#include <array>
-#include <iostream>
 
 namespace stdng
 {
+    //! Invokes a callable when leaving scope unless released.
+    //!
+    //! @tparam EF The exit callable type.
     template <class EF>
     class scope_exit
     {
     public:
+        //! Creates a scope guard.
+        //!
+        //! @param fn The callable to invoke on destruction.
         scope_exit(EF&& fn) noexcept
-        : exitfun(fn) {}
+        : exitfun(std::move(fn)) {}
 
+        //! Move-constructs a scope guard.
+        //!
+        //! @param other The guard to move from.
         scope_exit(scope_exit&& other) noexcept
         : exitfun(std::move(other.exitfun)), active(other.active)
         {
             other.release();
         }
 
+        //! Destroys the guard and invokes the callable if active.
         ~scope_exit()
         {
             if (active)
@@ -41,6 +63,7 @@ namespace stdng
             }
         }
 
+        //! Releases the guard without invoking the callable.
         void release() noexcept
         {
             active = false;
@@ -54,20 +77,30 @@ namespace stdng
         scope_exit& operator = (const scope_exit&) = delete;
     };
 
+    //! Invokes a callable when leaving scope during exception unwinding.
+    //!
+    //! @tparam EF The failure callable type.
     template <class EF>
     class scope_fail
     {
     public:
 
+        //! Creates a failure scope guard.
+        //!
+        //! @param fn The callable to invoke on failure.
         explicit scope_fail(EF&& fn) noexcept
         : exitfun(std::move(fn)), exception_count(std::uncaught_exceptions()) {}
 
+        //! Move-constructs a failure scope guard.
+        //!
+        //! @param other The guard to move from.
         scope_fail(scope_fail&& other) noexcept
         : exitfun(std::move(other.exitfun)), active(other.active), exception_count(other.exception_count)
         {
             other.release();
         }
 
+        //! Destroys the guard and invokes the callable if unwinding through an exception.
         ~scope_fail()
         {
             if (active && std::uncaught_exceptions() > exception_count)
@@ -76,6 +109,7 @@ namespace stdng
             }
         }
 
+        //! Releases the guard without invoking the callable.
         void release() noexcept
         {
             active = false;
@@ -90,20 +124,30 @@ namespace stdng
         scope_fail& operator=(const scope_fail&) = delete;
     };
 
+    //! Invokes a callable when leaving scope without a new exception.
+    //!
+    //! @tparam EF The success callable type.
     template <class EF>
     class scope_success
     {
     public:
 
+        //! Creates a success scope guard.
+        //!
+        //! @param fn The callable to invoke on success.
         explicit scope_success(EF&& fn) noexcept
         : exitfun(std::move(fn)), exception_count(std::uncaught_exceptions()) {}
 
+        //! Move-constructs a success scope guard.
+        //!
+        //! @param other The guard to move from.
         scope_success(scope_success&& other) noexcept
         : exitfun(std::move(other.exitfun)), active(other.active), exception_count(other.exception_count)
         {
             other.release();
         }
 
+        //! Destroys the guard and invokes the callable if no new exception is active.
         ~scope_success()
         {
             if (active && std::uncaught_exceptions() <= exception_count)
@@ -112,6 +156,7 @@ namespace stdng
             }
         }
 
+        //! Releases the guard without invoking the callable.
         void release() noexcept
         {
             active = false;
@@ -126,55 +171,18 @@ namespace stdng
         scope_success& operator=(const scope_success&) = delete;
     };
 
-
     template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
     template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
 
-    template <class T>
-    inline void hash_combine(std::size_t& seed, T const& v)
+    template <typename E>
+    requires std::is_enum_v<E>
+    constexpr auto to_underlying(E value) noexcept
     {
-        auto h = std::hash<T>{}(v);
-        seed ^= h + 0x9e3779b97f4a7c15ull + (seed << 6) + (seed >> 2);
+        return static_cast<std::underlying_type_t<E>>(value);
     }
 
-    constexpr unsigned int hash_impl(const char* str, size_t len, int i = 0)
-    {
-        return i == len ? 5381u : (hash_impl(str, len, i+1)*33) ^ str[i];
-    }
-
-    constexpr unsigned int hash(const std::string_view str)
-    {
-        return hash_impl(str.data(), str.size());
+    template <std::integral T>
+    constexpr auto bit(T n) {
+        return T(1) << n;
     }
 }
-
-namespace std
-{
-    template <class... Ts>
-    struct hash<tuple<Ts...>>
-    {
-        std::size_t operator()(std::tuple<Ts...> const& t) const noexcept
-        {
-            std::size_t seed = 0;
-            std::apply([&](auto const&... xs) {
-                (stdng::hash_combine(seed, xs), ...);
-            }, t);
-            return seed;
-        }
-    };
-}
-
-#ifndef _STD_ARRAY_STREAM_
-#define _STD_ARRAY_STREAM_
-namespace std
-{
-    // Pretend array<char, N> is like const char[N] when it comes to streaming.
-    template <size_t N>
-    ostream& operator << (ostream& os, const array<char, N>& buff)
-    {
-        auto len = strnlen(buff.data(), N);
-        os.write(buff.data(), len);
-        return os;
-    }
-}
-#endif
