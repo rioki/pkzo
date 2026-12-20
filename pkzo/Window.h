@@ -101,7 +101,7 @@ namespace pkzo
         bool has_focus() const;
         void raise();
 
-        void sync();
+        bool sync();
 
         GlContext& get_gl_context();
         const GlContext& get_gl_context() const;

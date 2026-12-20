@@ -332,13 +332,9 @@ namespace pkzo
         }
     }
 
-    void Window::sync()
+    bool Window::sync()
     {
-        auto r = SDL_SyncWindow(window);
-        if (!r)
-        {
-            throw std::runtime_error(SDL_GetError());
-        }
+        return SDL_SyncWindow(window);
     }
 
     GlContext& Window::get_gl_context()

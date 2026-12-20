@@ -244,14 +244,14 @@ namespace
         EXPECT_GLM_EQ(window.get_position(), position);
     }
 
-    TEST(WindowTest, DISABLED_center_position)
+    TEST(WindowTest, center_position)
     {
         auto window = Window({.size = {320, 240}});
 
         window.set_position(Window::CENTER_POSITION);
         window.sync();
 
-        const auto bounds = window.get_display().get_bounds();
+        const auto bounds = window.get_display().get_usable_bounds();
         const auto size = window.get_size();
         const auto expected = glm::ivec2(
             bounds.position.x + (static_cast<int>(bounds.size.x) - static_cast<int>(size.x)) / 2,
