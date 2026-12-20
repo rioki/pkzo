@@ -32,6 +32,8 @@ add_library(pkzo
     pkzo/Window.cpp
     pkzo/Display.cpp
     pkzo/GlContext.cpp
+    pkzo/events.cpp
+    pkzo/Mouse.cpp
 )
 add_library(pkzo::pkzo ALIAS pkzo)
 get_target_property(PKZO_LIBRARY_TYPE pkzo TYPE)
@@ -60,6 +62,8 @@ if(BUILD_TESTING)
         pkzo-test/test_window.cpp
         pkzo-test/test_display.cpp
         pkzo-test/test_gl_context.cpp
+        pkzo-test/test_events.cpp
+        pkzo-test/test_mouse.cpp
     )
     target_link_libraries(pkzo-test PRIVATE
         pkzo

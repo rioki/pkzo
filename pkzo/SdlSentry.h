@@ -22,33 +22,24 @@
 #pragma once
 #include <pkzo/config.h>
 
-#include <magic_enum/magic_enum_bitwise.hpp>
-#include "stdng.h"
-
-struct SDL_Window;
-struct SDL_GLContextState;
-using SDL_GLContext = SDL_GLContextState*;
-union SDL_Event;
+#include "enum_helpers.h"
 
 namespace pkzo
 {
-    using namespace magic_enum::bitwise_operators;
-
     class PKZO_API SdlSentry
     {
     public:
         enum class Subsystem
         {
-            AUDIO    = stdng::bit(0),
-            VIDEO    = stdng::bit(1),
-            JOYSTICK = stdng::bit(2),
-            HAPTIC   = stdng::bit(3),
-            GAMEPAD  = stdng::bit(4),
-            EVENTS   = stdng::bit(5),
-            SENSOR   = stdng::bit(6),
-            CAMERA   = stdng::bit(7)
+            AUDIO    = bit(0),
+            VIDEO    = bit(1),
+            JOYSTICK = bit(2),
+            HAPTIC   = bit(3),
+            GAMEPAD  = bit(4),
+            EVENTS   = bit(5),
+            SENSOR   = bit(6),
+            CAMERA   = bit(7)
         };
-
 
         explicit SdlSentry(Subsystem subsystem);
         ~SdlSentry();

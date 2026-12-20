@@ -20,38 +20,78 @@
 // SOFTWARE.
 
 #pragma once
+#include <pkzo/config.h>
 
+#include <cstdint>
 #include <functional>
 
+#include <glm/glm.hpp>
 #include <rsig/rsig.h>
 
-#include "api.h"
-#include "events.h"
+#include "enum_helpers.h"
 #include "SdlSentry.h"
 
 namespace pkzo
 {
-    class PKZO_EXPORT Mouse
+    class PKZO_API Mouse
     {
     public:
-        Mouse();
+        enum class Button : std::uint8_t
+        {
+            LEFT = 1,
+            MIDDLE,
+            RIGHT,
+            BUTTON4,
+            BUTTON5,
+            BUTTON6,
+            BUTTON7,
+            BUTTON8,
+            BUTTON9,
+            BUTTON10,
+            BUTTON11,
+            BUTTON12,
+            BUTTON13,
+            BUTTON14,
+            BUTTON15,
+            BUTTON16,
+            BUTTON17,
+            BUTTON18,
+            BUTTON19,
+            BUTTON20,
+            BUTTON21,
+            BUTTON22,
+            BUTTON23,
+            BUTTON24,
+            BUTTON25,
+            BUTTON26,
+            BUTTON27,
+            BUTTON28,
+            BUTTON29,
+            BUTTON30,
+            BUTTON31,
+            BUTTON32
+        };
 
+        Mouse();
         ~Mouse();
 
-        rsig::connection on_move(const std::function<void (MouseMoveEvent)>& handler);
-        rsig::connection on_button_down(const std::function<void (MouseButtonDownEvent)>& handler);
-        rsig::connection on_button_up(const std::function<void (MouseButtonUpEvent)>& handler);
-        rsig::connection on_wheel(const std::function<void (MouseWheelEvent)>& handler);
+        bool is_pressed(Button button) const;
+        glm::vec2 get_position() const;
+
+        rsig::connection on_move(const std::function<void (glm::vec2, glm::vec2)>& handler);
+        rsig::connection on_button_down(const std::function<void (glm::vec2, Button)>& handler);
+        rsig::connection on_button_up(const std::function<void (glm::vec2, Button)>& handler);
+        rsig::connection on_wheel(const std::function<void (glm::vec2)>& handler);
 
     private:
-        SdlSentry sdl_sentry = SdlSentry{SdlSubsystem::EVENTS};
+        SdlSentry                               sdl_sentry = SdlSentry{SdlSentry::Subsystem::EVENTS};
 
-        rsig::slot                         input_slot;
+        rsig::slot                              input_slot;
 
-        rsig::signal<MouseMoveEvent>       move_signal;
-        rsig::signal<MouseButtonDownEvent> button_down_signal;
-        rsig::signal<MouseButtonUpEvent>   button_up_signal;
-        rsig::signal<MouseWheelEvent>      wheel_signal;
+        rsig::signal<glm::vec2, glm::vec2>     move_signal;
+        rsig::signal<glm::vec2, Button>        button_down_signal;
+        rsig::signal<glm::vec2, Button>        button_up_signal;
+        rsig::signal<glm::vec2>                wheel_signal;
 
         Mouse(const Mouse&) = delete;
         Mouse& operator = (const Mouse&) = delete;
