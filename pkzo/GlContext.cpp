@@ -22,13 +22,23 @@
 #include "GlContext.h"
 
 #include <cassert>
+#include <istream>
+#include <ostream>
 #include <stdexcept>
 #include <utility>
 
 #include <SDL3/SDL.h>
+#include <magic_enum/magic_enum_iostream.hpp>
 
 namespace pkzo
 {
+    GlContext::ProcResolver GlContext::get_proc_resolver()
+    {
+        return [](const char* name) -> Proc {
+            return SDL_GL_GetProcAddress(name);
+        };
+    }
+
     GlContext::GlContext(SDL_Window* window)
     : window(window)
     {
@@ -119,10 +129,13 @@ namespace pkzo
         }
     }
 
-    GlContext::ProcResolver GlContext::get_proc_resolver()
+    std::ostream& operator << (std::ostream& stream, GlContext::VSync value)
     {
-        return [](const char* name) -> Proc {
-            return SDL_GL_GetProcAddress(name);
-        };
+        return magic_enum::ostream_operators::operator<<(stream, value);
+    }
+
+    std::istream& operator >> (std::istream& stream, GlContext::VSync& value)
+    {
+        return magic_enum::istream_operators::operator>>(stream, value);
     }
 }

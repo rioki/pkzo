@@ -18,7 +18,7 @@
 
 namespace internal
 {
-    template<unsigned int N, typename T, glm::qualifier Q>
+    template<glm::length_t N, typename T, glm::qualifier Q>
     testing::AssertionResult CmpHelperGlmNear(const char* lhs_expression, const char* rhs_expression, const char* abs_error_expr, const glm::vec<N, T, Q>& lhs_value, const glm::vec<N, T, Q>& rhs_value, T abs_error)
     {
         if (glm::all(glm::epsilonEqual(lhs_value, rhs_value, abs_error))) {
@@ -33,7 +33,7 @@ namespace internal
             << abs_error_expr << " evaluates to " << abs_error << ".";
     }
 
-    template<unsigned int N, typename T, glm::qualifier Q>
+    template<glm::length_t N, typename T, glm::qualifier Q>
     testing::AssertionResult CmpHelperGlmEQ(const char* lhs_expression, const char* rhs_expression, const glm::vec<N, T, Q>& lhs_value, const glm::vec<N, T, Q>& rhs_value)
     {
         if (glm::all(glm::equal(lhs_value, rhs_value))) {
@@ -52,7 +52,7 @@ namespace internal
                          false);
     }
 
-    template<unsigned int N, unsigned int M, typename T, glm::qualifier Q>
+    template<glm::length_t N, glm::length_t M, typename T, glm::qualifier Q>
     testing::AssertionResult CmpHelperGlmNear(const char* lhs_expression, const char* rhs_expression, const char* abs_error_expr, const glm::mat<N, M, T, Q>& lhs_value, const glm::mat<N, M, T, Q>& rhs_value, T abs_error)
     {
         bool pass = true;
@@ -82,7 +82,7 @@ namespace internal
             << abs_error_expr << " evaluates to " << abs_error << ".";
     }
 
-    template<unsigned int N, unsigned int M, typename T, glm::qualifier Q>
+    template<glm::length_t N, glm::length_t M, typename T, glm::qualifier Q>
     testing::AssertionResult CmpHelperGlmEQ(const char* lhs_expression, const char* rhs_expression, const glm::mat<N, M, T, Q>& lhs_value, const glm::mat<N, M, T, Q>& rhs_value)
     {
         bool pass = true;
@@ -90,7 +90,7 @@ namespace internal
         {
             for (auto j = 0u; j < M; j++)
             {
-                if (lhs_value[i][j] == rhs_value[i][j])
+                if (lhs_value[i][j] != rhs_value[i][j])
                 {
                     pass = false;
                 }

@@ -19,6 +19,7 @@ include(CTest)
 set(PKZO_HEADERS
     "${CMAKE_CURRENT_BINARY_DIR}/pkzo/config.h"
     pkzo/Window.h
+    pkzo/Display.h
     pkzo/Mouse.h
     pkzo/Keyboard.h
     pkzo/Texture.h
@@ -29,6 +30,7 @@ set(PKZO_HEADERS
 add_library(pkzo
     pkzo/SdlSentry.cpp
     pkzo/Window.cpp
+    pkzo/Display.cpp
     pkzo/GlContext.cpp
 )
 add_library(pkzo::pkzo ALIAS pkzo)
@@ -56,6 +58,8 @@ if(BUILD_TESTING)
 
     add_executable(pkzo-test
         pkzo-test/test_window.cpp
+        pkzo-test/test_display.cpp
+        pkzo-test/test_gl_context.cpp
     )
     target_link_libraries(pkzo-test PRIVATE
         pkzo

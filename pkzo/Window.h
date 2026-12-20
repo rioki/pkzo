@@ -23,6 +23,7 @@
 #include <pkzo/config.h>
 
 #include <functional>
+#include <iosfwd>
 #include <memory>
 
 #include <glm/glm.hpp>
@@ -30,14 +31,12 @@
 
 #include "sdl_fwd.h"
 #include "SdlSentry.h"
+#include "Display.h"
 
 namespace pkzo
 {
     class GlContext;
 
-    //! Application window.
-    //!
-    //! Window manages an OS window with an associated graphics context.
     class PKZO_API Window
     {
     public:
@@ -71,7 +70,6 @@ namespace pkzo
 
         Window(Specs specs);
 
-        //! Close the window and release all associated resources.
         ~Window();
 
         std::string get_title() const;
@@ -81,6 +79,7 @@ namespace pkzo
         void set_size(glm::uvec2 value);
 
         glm::uvec2 get_resolution() const;
+        Display get_display() const;
         float get_display_scale() const;
         float get_pixel_density() const;
 
@@ -102,13 +101,27 @@ namespace pkzo
         bool has_focus() const;
         void raise();
 
+        void sync();
+
+        GlContext& get_gl_context();
+        const GlContext& get_gl_context() const;
+        rsig::connection on_draw(const std::function<void ()>& cb);
+        void draw();
+
     private:
         SdlSentry                  sdl_sentry = SdlSentry{SdlSentry::Subsystem::VIDEO | SdlSentry::Subsystem::EVENTS};
         SDL_Window*                window     = nullptr;
         std::unique_ptr<GlContext> gl_context;
 
+        rsig::signal<>             draw_signal;
 
         Window(const Window&) = delete;
         Window& operator = (const Window&) = delete;
     };
+
+    PKZO_API std::ostream& operator << (std::ostream& stream, Window::State value);
+    PKZO_API std::istream& operator >> (std::istream& stream, Window::State& value);
+
+    PKZO_API std::ostream& operator << (std::ostream& stream, Window::Api value);
+    PKZO_API std::istream& operator >> (std::istream& stream, Window::Api& value);
 }

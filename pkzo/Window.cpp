@@ -21,7 +21,12 @@
 
 #include "Window.h"
 
+#include <istream>
+#include <ostream>
+
 #include <SDL3/SDL.h>
+#include <magic_enum/magic_enum_iostream.hpp>
+#include <rsig/rsig.h>
 #include <tinyformat.h>
 
 #include "stdng.h"
@@ -128,26 +133,6 @@ namespace pkzo
         }
     }
 
-    glm::ivec2 Window::get_position() const
-    {
-        auto position = glm::ivec2{};
-        auto r = SDL_GetWindowPosition(window, &position.x, &position.y);
-        if (!r)
-        {
-            throw std::runtime_error(SDL_GetError());
-        }
-        return position;
-    }
-
-    void Window::set_position(glm::ivec2 value)
-    {
-        auto r = SDL_SetWindowPosition(window, to_sdl_position(value.x), to_sdl_position(value.y));
-        if (!r)
-        {
-            throw std::runtime_error(SDL_GetError());
-        }
-    }
-
     glm::uvec2 Window::get_resolution() const
     {
         auto size = glm::ivec2{};
@@ -177,6 +162,118 @@ namespace pkzo
             throw std::runtime_error(SDL_GetError());
         }
         return density;
+    }
+
+    Display Window::get_display() const
+    {
+        return Display(SDL_GetDisplayForWindow(window));
+    }
+
+    glm::ivec2 Window::get_position() const
+    {
+        auto position = glm::ivec2{};
+        auto r = SDL_GetWindowPosition(window, &position.x, &position.y);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+        return position;
+    }
+
+    void Window::set_position(glm::ivec2 value)
+    {
+        auto r = SDL_SetWindowPosition(window, to_sdl_position(value.x), to_sdl_position(value.y));
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+    }
+
+    Window::State Window::get_state() const
+    {
+        auto flags = SDL_GetWindowFlags(window);
+
+        if (flags & SDL_WINDOW_MINIMIZED)
+        {
+            return State::MINIMIZED;
+        }
+
+        if (flags & SDL_WINDOW_FULLSCREEN)
+        {
+            return State::FULLSCREEN;
+        }
+
+        if (flags & SDL_WINDOW_MAXIMIZED)
+        {
+            return State::MAXIMIZED;
+        }
+
+        return State::WINDOW;
+    }
+
+    void Window::set_state(State state)
+    {
+        if (get_state() == state)
+        {
+            return;
+        }
+
+        if (state == State::FULLSCREEN)
+        {
+            auto r = SDL_SetWindowFullscreen(window, true);
+            if (!r)
+            {
+                throw std::runtime_error(SDL_GetError());
+            }
+            return;
+        }
+
+        if (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)
+        {
+            auto r = SDL_SetWindowFullscreen(window, false);
+            if (!r)
+            {
+                throw std::runtime_error(SDL_GetError());
+            }
+            r = SDL_SyncWindow(window);
+            if (!r)
+            {
+                throw std::runtime_error(SDL_GetError());
+            }
+        }
+
+        switch (state)
+        {
+            case State::WINDOW:
+            {
+                auto r = SDL_RestoreWindow(window);
+                if (!r)
+                {
+                    throw std::runtime_error(SDL_GetError());
+                }
+                break;
+            }
+            case State::MINIMIZED:
+            {
+                auto r = SDL_MinimizeWindow(window);
+                if (!r)
+                {
+                    throw std::runtime_error(SDL_GetError());
+                }
+                break;
+            }
+            case State::MAXIMIZED:
+            {
+                auto r = SDL_MaximizeWindow(window);
+                if (!r)
+                {
+                    throw std::runtime_error(SDL_GetError());
+                }
+                break;
+            }
+            case State::FULLSCREEN:
+                std::unreachable();
+        }
     }
 
     bool Window::is_resizable() const
@@ -233,5 +330,57 @@ namespace pkzo
         {
             throw std::runtime_error(SDL_GetError());
         }
+    }
+
+    void Window::sync()
+    {
+        auto r = SDL_SyncWindow(window);
+        if (!r)
+        {
+            throw std::runtime_error(SDL_GetError());
+        }
+    }
+
+    GlContext& Window::get_gl_context()
+    {
+        assert(gl_context);
+        return *gl_context;
+    }
+
+    const GlContext& Window::get_gl_context() const
+    {
+        assert(gl_context);
+        return *gl_context;
+    }
+
+    rsig::connection Window::on_draw(const std::function<void ()>& cb)
+    {
+        return draw_signal.connect(cb);
+    }
+
+    void Window::draw()
+    {
+        draw_signal.emit();
+        if (gl_context) gl_context->swap_buffers();
+    }
+
+    std::ostream& operator << (std::ostream& stream, Window::State value)
+    {
+        return magic_enum::ostream_operators::operator<<(stream, value);
+    }
+
+    std::istream& operator >> (std::istream& stream, Window::State& value)
+    {
+        return magic_enum::istream_operators::operator>>(stream, value);
+    }
+
+    std::ostream& operator << (std::ostream& stream, Window::Api value)
+    {
+        return magic_enum::ostream_operators::operator<<(stream, value);
+    }
+
+    std::istream& operator >> (std::istream& stream, Window::Api& value)
+    {
+        return magic_enum::istream_operators::operator>>(stream, value);
     }
 }

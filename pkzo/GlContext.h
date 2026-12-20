@@ -22,6 +22,8 @@
 #pragma once
 #include <pkzo/config.h>
 
+#include <iosfwd>
+
 struct SDL_Window;
 struct SDL_GLContextState;
 
@@ -42,6 +44,8 @@ namespace pkzo
             ADAPTIVE
         };
 
+        static ProcResolver get_proc_resolver();
+
         explicit GlContext(SDL_Window* window);
         ~GlContext();
 
@@ -53,8 +57,6 @@ namespace pkzo
         VSync get_vsync() const;
         void set_vsync(VSync vsync);
 
-        static ProcResolver get_proc_resolver();
-
     private:
         SDL_Window*         window = nullptr;
         SDL_GLContextState* context = nullptr;
@@ -64,4 +66,7 @@ namespace pkzo
 
         friend class Window;
     };
+
+    PKZO_API std::ostream& operator << (std::ostream& stream, GlContext::VSync value);
+    PKZO_API std::istream& operator >> (std::istream& stream, GlContext::VSync& value);
 }
