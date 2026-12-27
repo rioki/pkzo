@@ -28,12 +28,13 @@ set(PKZO_HEADERS
 )
 
 add_library(pkzo
+    pkzo/Display.cpp
+    pkzo/events.cpp
+    pkzo/GlContext.cpp
+    pkzo/Keyboard.cpp
+    pkzo/Mouse.cpp
     pkzo/SdlSentry.cpp
     pkzo/Window.cpp
-    pkzo/Display.cpp
-    pkzo/GlContext.cpp
-    pkzo/events.cpp
-    pkzo/Mouse.cpp
 )
 add_library(pkzo::pkzo ALIAS pkzo)
 get_target_property(PKZO_LIBRARY_TYPE pkzo TYPE)
@@ -59,11 +60,12 @@ if(BUILD_TESTING)
     include(GoogleTest)
 
     add_executable(pkzo-test
-        pkzo-test/test_window.cpp
         pkzo-test/test_display.cpp
-        pkzo-test/test_gl_context.cpp
         pkzo-test/test_events.cpp
+        pkzo-test/test_gl_context.cpp
+        pkzo-test/test_keyboard.cpp
         pkzo-test/test_mouse.cpp
+        pkzo-test/test_window.cpp
     )
     target_link_libraries(pkzo-test PRIVATE
         pkzo

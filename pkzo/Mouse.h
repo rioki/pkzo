@@ -86,7 +86,7 @@ namespace pkzo
     private:
         SdlSentry                               sdl_sentry = SdlSentry{SdlSentry::Subsystem::EVENTS};
 
-        rsig::slot                              input_slot;
+        rsig::slot                             input_slot;
 
         rsig::signal<glm::vec2, glm::vec2>     move_signal;
         rsig::signal<glm::vec2, Button>        button_down_signal;

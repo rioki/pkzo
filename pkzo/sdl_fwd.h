@@ -20,7 +20,6 @@
 // SOFTWARE.
 
 #pragma once
-#include <pkzo/config.h>
 
 struct SDL_Window;
 struct SDL_GLContextState;
