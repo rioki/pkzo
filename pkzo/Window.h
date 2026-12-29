@@ -30,6 +30,7 @@
 #include <rsig/rsig.h>
 
 #include "sdl_fwd.h"
+#include "enums.h"
 #include "SdlSentry.h"
 #include "Display.h"
 
@@ -43,29 +44,16 @@ namespace pkzo
         static constexpr auto CENTER_POSITION    = glm::ivec2(std::numeric_limits<int>::min());
         static constexpr auto UNDEFINED_POSITION = glm::ivec2(std::numeric_limits<int>::min() + 1);
 
-        enum class State
-        {
-            WINDOW,
-            FULLSCREEN,
-            MINIMIZED,
-            MAXIMIZED
-        };
-
-        enum class Api
-        {
-            OPENGL
-        };
-
         struct Specs
         {
             std::string title      = "Pkzo";
             glm::uvec2  size       = glm::uvec2(800u, 600u);
             glm::ivec2  position   = UNDEFINED_POSITION;
-            State       state      = State::WINDOW;
+            WindowState state      = WindowState::WINDOW;
             bool        resizable  = true;
             bool        borderless = false;
             bool        visible    = true;
-            Api         api        = Api::OPENGL;
+            GraphicsApi api        = GraphicsApi::OPENGL;
         };
 
         Window(Specs specs);
@@ -86,8 +74,8 @@ namespace pkzo
         glm::ivec2 get_position() const;
         void set_position(glm::ivec2 value);
 
-        State get_state() const;
-        void set_state(State value);
+        WindowState get_state() const;
+        void set_state(WindowState value);
 
         bool is_resizable() const;
         void set_resizable(bool value);
@@ -109,7 +97,7 @@ namespace pkzo
         void draw();
 
     private:
-        SdlSentry                  sdl_sentry = SdlSentry{SdlSentry::Subsystem::VIDEO | SdlSentry::Subsystem::EVENTS};
+        SdlSentry                  sdl_sentry = SdlSentry{SdlSubsystem::VIDEO | SdlSubsystem::EVENTS};
         SDL_Window*                window     = nullptr;
         std::unique_ptr<GlContext> gl_context;
 
@@ -118,10 +106,4 @@ namespace pkzo
         Window(const Window&) = delete;
         Window& operator = (const Window&) = delete;
     };
-
-    PKZO_API std::ostream& operator << (std::ostream& stream, Window::State value);
-    PKZO_API std::istream& operator >> (std::istream& stream, Window::State& value);
-
-    PKZO_API std::ostream& operator << (std::ostream& stream, Window::Api value);
-    PKZO_API std::istream& operator >> (std::istream& stream, Window::Api& value);
 }

@@ -39,7 +39,7 @@ namespace
     class DisplayTest : public testing::Test
     {
     protected:
-        pkzo::SdlSentry sdl{pkzo::SdlSentry::Subsystem::VIDEO};
+        pkzo::SdlSentry sdl{pkzo::SdlSubsystem::VIDEO};
     };
 
     TEST_F(DisplayTest, enumerate)

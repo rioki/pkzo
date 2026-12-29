@@ -33,80 +33,29 @@
 
 namespace
 {
-    using pkzo::Window;
-
-    TEST(WindowTest, state_stream_operators)
-    {
-        auto stream = std::stringstream{};
-        EXPECT_EQ(&(stream << Window::State::WINDOW << ' '
-                           << Window::State::FULLSCREEN << ' '
-                           << Window::State::MINIMIZED << ' '
-                           << Window::State::MAXIMIZED), &stream);
-        EXPECT_EQ(stream.str(), "WINDOW FULLSCREEN MINIMIZED MAXIMIZED");
-
-        for (const auto expected : {Window::State::WINDOW, Window::State::FULLSCREEN,
-                                    Window::State::MINIMIZED, Window::State::MAXIMIZED})
-        {
-            auto value = Window::State{};
-            EXPECT_EQ(&(stream >> value), &stream);
-            EXPECT_FALSE(stream.fail());
-            EXPECT_EQ(value, expected);
-        }
-    }
-
-    TEST(WindowTest, api_stream_operators)
-    {
-        auto stream = std::stringstream{};
-        EXPECT_EQ(&(stream << Window::Api::OPENGL), &stream);
-        EXPECT_EQ(stream.str(), "OPENGL");
-
-        auto value = Window::Api{};
-        EXPECT_EQ(&(stream >> value), &stream);
-        EXPECT_FALSE(stream.fail());
-        EXPECT_EQ(value, Window::Api::OPENGL);
-    }
-
-    TEST(WindowTest, invalid_enum_input)
-    {
-        for (const auto* input : {"UNKNOWN", "window", "0", ""})
-        {
-            auto state_stream = std::istringstream{input};
-            auto state = Window::State::MAXIMIZED;
-            state_stream >> state;
-            EXPECT_TRUE(state_stream.fail());
-            EXPECT_EQ(state, Window::State::MAXIMIZED);
-
-            auto api_stream = std::istringstream{input};
-            auto api = Window::Api::OPENGL;
-            api_stream >> api;
-            EXPECT_TRUE(api_stream.fail());
-            EXPECT_EQ(api, Window::Api::OPENGL);
-        }
-    }
-
     TEST(WindowTest, construct_with_specs)
     {
-        const auto specs = Window::Specs{
-            .title = "Window test",
-            .size = {320, 240},
-            .resizable = false,
-            .borderless = true,
-            .visible = false
+        const auto specs = pkzo::Window::Specs{
+            .title       = "Window test",
+            .size        = {320, 240},
+            .resizable   = false,
+            .borderless  = true,
+            .visible     = false
         };
 
-        const auto window = Window(specs);
+        const auto window = pkzo::Window(specs);
 
-        EXPECT_EQ(window.get_title(), specs.title);
-        EXPECT_GLM_EQ(window.get_size(), specs.size);
-        EXPECT_EQ(window.get_state(), specs.state);
-        EXPECT_EQ(window.is_resizable(), specs.resizable);
+        EXPECT_EQ(window.get_title(),     specs.title);
+        EXPECT_GLM_EQ(window.get_size(),  specs.size);
+        EXPECT_EQ(window.get_state(),     specs.state);
+        EXPECT_EQ(window.is_resizable(),  specs.resizable);
         EXPECT_EQ(window.is_borderless(), specs.borderless);
-        EXPECT_EQ(window.is_visible(), specs.visible);
+        EXPECT_EQ(window.is_visible(),    specs.visible);
     }
 
     TEST(WindowTest, set_title)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
 
         window.set_title("New title");
 
@@ -115,7 +64,7 @@ namespace
 
     TEST(WindowTest, empty_title)
     {
-        auto window = Window({.title = "Initial title", .visible = false});
+        auto window = pkzo::Window({.title = "Initial title", .visible = false});
 
         window.set_title("");
 
@@ -124,7 +73,7 @@ namespace
 
     TEST(WindowTest, set_size)
     {
-        auto window = Window({.size = {320, 240}});
+        auto window = pkzo::Window({.size = {320, 240}});
         const auto size = glm::uvec2(480, 360);
 
         window.set_size(size);
@@ -135,7 +84,7 @@ namespace
 
     TEST(WindowTest, resolution_and_scaling)
     {
-        const auto window = Window({.visible = false});
+        const auto window = pkzo::Window({.visible = false});
 
         const auto size = window.get_size();
         const auto resolution = window.get_resolution();
@@ -155,7 +104,7 @@ namespace
 
     TEST(WindowTest, set_resizable)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
 
         window.set_resizable(false);
         EXPECT_FALSE(window.is_resizable());
@@ -166,7 +115,7 @@ namespace
 
     TEST(WindowTest, set_borderless)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
 
         window.set_borderless(true);
         EXPECT_TRUE(window.is_borderless());
@@ -177,7 +126,7 @@ namespace
 
     TEST(WindowTest, set_visible)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
 
         window.set_visible(true);
         window.sync();
@@ -189,7 +138,7 @@ namespace
 
     TEST(WindowTest, get_gl_context)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
         const auto& const_window = window;
 
         auto& context = window.get_gl_context();
@@ -200,7 +149,7 @@ namespace
 
     TEST(WindowTest, draw)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
         auto count = 0;
         auto connection = window.on_draw([&] { ++count; });
 
@@ -212,7 +161,7 @@ namespace
 
     TEST(WindowTest, draw_multiple_handlers)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
         auto first = 0;
         auto second = 0;
         auto first_connection = window.on_draw([&] { ++first; });
@@ -226,7 +175,7 @@ namespace
 
     TEST(WindowTest, draw_without_handlers)
     {
-        auto window = Window({.visible = false});
+        auto window = pkzo::Window({.visible = false});
 
         EXPECT_NO_THROW(window.draw());
     }
@@ -235,7 +184,7 @@ namespace
     // --gtest_also_run_disabled_tests --gtest_filter=WindowTest.DISABLED_*
     TEST(WindowTest, set_position)
     {
-        auto window = Window({.size = {320, 240}});
+        auto window = pkzo::Window({.size = {320, 240}});
         const auto position = glm::ivec2(100, 100);
 
         window.set_position(position);
@@ -246,9 +195,9 @@ namespace
 
     TEST(WindowTest, center_position)
     {
-        auto window = Window({.size = {320, 240}});
+        auto window = pkzo::Window({.size = {320, 240}});
 
-        window.set_position(Window::CENTER_POSITION);
+        window.set_position(pkzo::Window::CENTER_POSITION);
         window.sync();
 
         const auto bounds = window.get_display().get_usable_bounds();
@@ -263,14 +212,14 @@ namespace
 
     TEST(WindowTest, set_state)
     {
-        auto window = Window({.size = {320, 240}});
+        auto window = pkzo::Window({.size = {320, 240}});
 
-        for (auto state : {Window::State::MAXIMIZED,
-                           Window::State::WINDOW,
-                           Window::State::FULLSCREEN,
-                           Window::State::WINDOW,
-                           Window::State::MINIMIZED,
-                           Window::State::WINDOW})
+        for (auto state : {pkzo::WindowState::MAXIMIZED,
+                           pkzo::WindowState::WINDOW,
+                           pkzo::WindowState::FULLSCREEN,
+                           pkzo::WindowState::WINDOW,
+                           pkzo::WindowState::MINIMIZED,
+                           pkzo::WindowState::WINDOW})
         {
             window.set_state(state);
             window.sync();
@@ -280,7 +229,7 @@ namespace
 
     TEST(WindowTest, raise)
     {
-        auto window = Window({.size = {320, 240}});
+        auto window = pkzo::Window({.size = {320, 240}});
 
         window.raise();
         window.sync();

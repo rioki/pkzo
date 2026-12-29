@@ -27,138 +27,11 @@
 
 #include <rsig/rsig.h>
 
-#include "enum_helpers.h"
+#include "enums.h"
 #include "SdlSentry.h"
 
 namespace pkzo
 {
-    enum class KeyMod : std::uint8_t
-    {
-        NONE  = 0,
-        SHIFT = bit(1),
-        CTRL  = bit(2),
-        ALT   = bit(3),
-        SUPER = bit(4)
-    };
-
-    enum class Key : std::uint16_t
-    {
-        UNKNOWN = 0,
-
-        // Letters
-        A, B, C, D, E, F, G, H, I, J, K, L, M,
-        N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
-
-        // Digits
-        ZERO, ONE, TWO, THREE, FOUR,
-        FIVE, SIX, SEVEN, EIGHT, NINE,
-
-        // Punctuation
-        GRAVE,
-        MINUS,
-        EQUALS,
-        LEFTBRACKET,
-        RIGHTBRACKET,
-        BACKSLASH,
-        SEMICOLON,
-        APOSTROPHE,
-        COMMA,
-        PERIOD,
-        SLASH,
-
-        // Additional logical symbols
-        EXCLAIM,
-        QUESTION,
-        AT,
-        HASH,
-        DOLLAR,
-        PERCENT,
-        CARET,
-        AMPERSAND,
-        ASTERISK,
-        LEFTPAREN,
-        RIGHTPAREN,
-        UNDERSCORE,
-        PLUS,
-        LEFTBRACE,
-        RIGHTBRACE,
-        PIPE,
-        COLON,
-        QUOTE,
-        LESS,
-        GREATER,
-        TILDE,
-
-        // Control keys
-        ESCAPE,
-        TAB,
-        CAPSLOCK,
-        SPACE,
-        ENTER,
-        BACKSPACE,
-
-        // Modifier keys
-        LSHIFT,
-        RSHIFT,
-        LCTRL,
-        RCTRL,
-        LALT,
-        RALT,
-        LSUPER,
-        RSUPER,
-        MENU,
-
-        // Function keys
-        F1, F2, F3, F4, F5, F6,
-        F7, F8, F9, F10, F11, F12,
-
-        // System keys
-        PRINTSCREEN,
-        SCROLLLOCK,
-        PAUSE,
-
-        // Navigation
-        INSERT,
-        DELETE,
-        HOME,
-        END,
-        PAGEUP,
-        PAGEDOWN,
-        LEFT,
-        RIGHT,
-        UP,
-        DOWN,
-
-        // Numeric keypad
-        NUMLOCK,
-        KP_0, KP_1, KP_2, KP_3, KP_4,
-        KP_5, KP_6, KP_7, KP_8, KP_9,
-        KP_DIVIDE,
-        KP_MULTIPLY,
-        KP_MINUS,
-        KP_PLUS,
-        KP_ENTER,
-        KP_PERIOD,
-
-        // Multimedia
-        VOLUMEUP,
-        VOLUMEDOWN,
-        MUTE,
-        MEDIA_PLAY,
-        MEDIA_PAUSE,
-        MEDIA_PLAY_PAUSE,
-        MEDIA_STOP,
-        MEDIA_NEXT_TRACK,
-        MEDIA_PREVIOUS_TRACK,
-
-        // Browser keys
-        BROWSER_BACK,
-        BROWSER_FORWARD,
-        BROWSER_HOME,
-        BROWSER_REFRESH,
-        BROWSER_SEARCH
-    };
-
     class PKZO_API Keyboard
     {
     public:
@@ -172,7 +45,7 @@ namespace pkzo
         rsig::connection on_key_up(const std::function<void (KeyMod, Key)>& handler);
 
     private:
-        SdlSentry sdl_sentry = SdlSentry{SdlSentry::Subsystem::EVENTS};
+        SdlSentry sdl_sentry = SdlSentry{SdlSubsystem::EVENTS};
 
         rsig::slot             event_slot;
 

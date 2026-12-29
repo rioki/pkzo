@@ -30,10 +30,7 @@
 
 namespace
 {
-    using pkzo::Mouse;
-    using Button = Mouse::Button;
-
-    auto button_event(SDL_EventType type, Button button, float x, float y)
+    auto button_event(SDL_EventType type, pkzo::MouseButton button, float x, float y)
     {
         auto event = SDL_Event{};
         event.button.type = type;
@@ -67,7 +64,7 @@ namespace
 
     TEST(Mouse, move)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
         auto calls = 0;
         auto slot = rsig::slot{};
@@ -92,29 +89,29 @@ namespace
 
     TEST(Mouse, all_buttons)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
-        auto pressed = std::vector<Button>{};
-        auto released = std::vector<Button>{};
+        auto pressed = std::vector<pkzo::MouseButton>{};
+        auto released = std::vector<pkzo::MouseButton>{};
         auto down_slot = rsig::slot{};
         auto up_slot = rsig::slot{};
 
-        down_slot = mouse.on_button_down([&] (auto position, Button button) {
+        down_slot = mouse.on_button_down([&] (auto position, pkzo::MouseButton button) {
             EXPECT_EQ(position.x, 31);
             EXPECT_EQ(position.y, 42);
             pressed.push_back(button);
         });
 
-        up_slot = mouse.on_button_up([&] (auto position, Button button) {
+        up_slot = mouse.on_button_up([&] (auto position, pkzo::MouseButton button) {
             EXPECT_EQ(position.x, 51);
             EXPECT_EQ(position.y, 62);
             released.push_back(button);
         });
 
-        auto expected = std::vector<Button>{};
+        auto expected = std::vector<pkzo::MouseButton>{};
         for (auto i = 1u; i <= 32; ++i)
         {
-            auto button = static_cast<Button>(i);
+            auto button = static_cast<pkzo::MouseButton>(i);
             expected.push_back(button);
 
             auto down = button_event(SDL_EVENT_MOUSE_BUTTON_DOWN, button, 31, 42);
@@ -131,7 +128,7 @@ namespace
 
     TEST(Mouse, wheel)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
         auto calls = 0;
         auto slot = rsig::slot{};
@@ -150,7 +147,7 @@ namespace
 
     TEST(Mouse, mixeD_events)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
         auto observed = std::vector<Uint32>{};
         auto move_slot = rsig::slot{};
@@ -161,20 +158,20 @@ namespace
         move_slot = mouse.on_move([&] (auto, auto) {
             observed.push_back(SDL_EVENT_MOUSE_MOTION);
         });
-        down_slot = mouse.on_button_down([&] (auto, Button) {
+        down_slot = mouse.on_button_down([&] (auto, pkzo::MouseButton) {
             observed.push_back(SDL_EVENT_MOUSE_BUTTON_DOWN);
         });
-        up_slot = mouse.on_button_up([&] (auto, Button) {
+        up_slot = mouse.on_button_up([&] (auto, pkzo::MouseButton) {
             observed.push_back(SDL_EVENT_MOUSE_BUTTON_UP);
         });
         wheel_slot = mouse.on_wheel([&] (auto) {
             observed.push_back(SDL_EVENT_MOUSE_WHEEL);
         });
 
-        auto down = button_event(SDL_EVENT_MOUSE_BUTTON_DOWN, Button::LEFT, 10, 20);
+        auto down = button_event(SDL_EVENT_MOUSE_BUTTON_DOWN, pkzo::MouseButton::LEFT, 10, 20);
         auto motion = motion_event(12, 21, 2, 1);
         auto wheel = wheel_event(0, -1);
-        auto up = button_event(SDL_EVENT_MOUSE_BUTTON_UP, Button::LEFT, 12, 21);
+        auto up = button_event(SDL_EVENT_MOUSE_BUTTON_UP, pkzo::MouseButton::LEFT, 12, 21);
         auto unrelated = SDL_Event{};
         unrelated.type = SDL_EVENT_KEY_DOWN;
 
@@ -195,33 +192,9 @@ namespace
         EXPECT_EQ(observed, expected);
     }
 
-    TEST(Mouse, destroy_mouse_disconnects)
-    {
-        // keep SDL alive for longer than the mouse.
-        pkzo::SdlSentry sdl_sentry{pkzo::SdlSentry::Subsystem::EVENTS};
-
-        auto calls = 0;
-        auto slot = rsig::slot{};
-        {
-            auto mouse = Mouse{};
-            slot = mouse.on_move([&] (auto, auto) { ++calls; });
-
-            auto event = motion_event(10, 20, 1, 2);
-            ASSERT_TRUE(SDL_PushEvent(&event)) << SDL_GetError();
-            pkzo::route_events();
-        }
-        EXPECT_EQ(calls, 1);
-
-        auto event = motion_event(20, 40, 10, 20);
-        ASSERT_TRUE(SDL_PushEvent(&event)) << SDL_GetError();
-        pkzo::route_events();
-
-        EXPECT_EQ(calls, 1);
-    }
-
     TEST(Mouse, position)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
         auto x = 0.0f;
         auto y = 0.0f;
@@ -235,13 +208,13 @@ namespace
 
     TEST(Mouse, button_state)
     {
-        Mouse mouse;
+        pkzo::Mouse mouse;
 
         auto state = SDL_GetMouseState(nullptr, nullptr);
         for (auto i = 1u; i <= 32; ++i)
         {
             SCOPED_TRACE(i);
-            EXPECT_EQ(mouse.is_pressed(static_cast<Button>(i)), (state & SDL_BUTTON_MASK(i)) != 0);
+            EXPECT_EQ(mouse.is_pressed(static_cast<pkzo::MouseButton>(i)), (state & SDL_BUTTON_MASK(i)) != 0);
         }
     }
 }

@@ -29,7 +29,7 @@
 
 TEST(events, quit)
 {
-    pkzo::SdlSentry sdl_sentry{pkzo::SdlSentry::Subsystem::EVENTS};
+    pkzo::SdlSentry sdl_sentry{pkzo::SdlSubsystem::EVENTS};
 
     auto calls = 0u;
     auto slot = rsig::slot{pkzo::on_quit([&] {
@@ -50,7 +50,7 @@ TEST(events, quit)
 
 TEST(events, no_quit_does_not_quit)
 {
-    pkzo::SdlSentry sdl_sentry{pkzo::SdlSentry::Subsystem::EVENTS};
+    pkzo::SdlSentry sdl_sentry{pkzo::SdlSubsystem::EVENTS};
 
     auto calls = 0u;
     auto slot = rsig::slot{pkzo::on_quit([&] {
@@ -68,7 +68,7 @@ TEST(events, no_quit_does_not_quit)
 
 TEST(events, quit_is_also_in_raw_events)
 {
-    pkzo::SdlSentry sdl_sentry{pkzo::SdlSentry::Subsystem::EVENTS};
+    pkzo::SdlSentry sdl_sentry{pkzo::SdlSubsystem::EVENTS};
 
     auto calls = 0u;
     auto slot = rsig::slot{pkzo::on_event([&] (auto event) {

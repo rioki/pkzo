@@ -35,10 +35,10 @@ namespace pkzo
             switch (event.type)
             {
                 case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                    button_down_signal.emit({ event.button.x, event.button.y }, static_cast<Button>(event.button.button));
+                    button_down_signal.emit({ event.button.x, event.button.y }, static_cast<MouseButton>(event.button.button));
                     break;
                 case SDL_EVENT_MOUSE_BUTTON_UP:
-                    button_up_signal.emit({ event.button.x, event.button.y }, static_cast<Button>(event.button.button));
+                    button_up_signal.emit({ event.button.x, event.button.y }, static_cast<MouseButton>(event.button.button));
                     break;
                 case SDL_EVENT_MOUSE_MOTION:
                     move_signal.emit({ event.motion.x, event.motion.y }, { event.motion.xrel, event.motion.yrel });
@@ -54,7 +54,7 @@ namespace pkzo
 
     Mouse::~Mouse() = default;
 
-    bool Mouse::is_pressed(Button button) const
+    bool Mouse::is_pressed(MouseButton button) const
     {
         auto index = std::to_underlying(button);
         if (index < 1 || index > 32)
@@ -78,12 +78,12 @@ namespace pkzo
         return move_signal.connect(handler);
     }
 
-    rsig::connection Mouse::on_button_down(const std::function<void (glm::vec2, Button)>& handler)
+    rsig::connection Mouse::on_button_down(const std::function<void (glm::vec2, MouseButton)>& handler)
     {
         return button_down_signal.connect(handler);
     }
 
-    rsig::connection Mouse::on_button_up(const std::function<void (glm::vec2, Button)>& handler)
+    rsig::connection Mouse::on_button_up(const std::function<void (glm::vec2, MouseButton)>& handler)
     {
         return button_up_signal.connect(handler);
     }

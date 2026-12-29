@@ -71,11 +71,11 @@ namespace pkzo
         SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_HIDDEN_BOOLEAN,             !specs.visible);
         SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_HIGH_PIXEL_DENSITY_BOOLEAN, true);
 
-        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN,         specs.state == State::FULLSCREEN);
-        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MINIMIZED_BOOLEAN,          specs.state == State::MINIMIZED);
-        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN,          specs.state == State::MAXIMIZED);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN,         specs.state == WindowState::FULLSCREEN);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MINIMIZED_BOOLEAN,          specs.state == WindowState::MINIMIZED);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN,          specs.state == WindowState::MAXIMIZED);
 
-        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN,             specs.api == Api::OPENGL);
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN,             specs.api == GraphicsApi::OPENGL);
 
         window = SDL_CreateWindowWithProperties(props);
         if (window == nullptr)
@@ -87,7 +87,7 @@ namespace pkzo
             SDL_DestroyWindow(window);
         });
 
-        if (specs.api == Api::OPENGL)
+        if (specs.api == GraphicsApi::OPENGL)
         {
             gl_context = std::make_unique<GlContext>(window);
         }
@@ -189,36 +189,36 @@ namespace pkzo
         }
     }
 
-    Window::State Window::get_state() const
+    WindowState Window::get_state() const
     {
         auto flags = SDL_GetWindowFlags(window);
 
         if (flags & SDL_WINDOW_MINIMIZED)
         {
-            return State::MINIMIZED;
+            return WindowState::MINIMIZED;
         }
 
         if (flags & SDL_WINDOW_FULLSCREEN)
         {
-            return State::FULLSCREEN;
+            return WindowState::FULLSCREEN;
         }
 
         if (flags & SDL_WINDOW_MAXIMIZED)
         {
-            return State::MAXIMIZED;
+            return WindowState::MAXIMIZED;
         }
 
-        return State::WINDOW;
+        return WindowState::WINDOW;
     }
 
-    void Window::set_state(State state)
+    void Window::set_state(WindowState state)
     {
         if (get_state() == state)
         {
             return;
         }
 
-        if (state == State::FULLSCREEN)
+        if (state == WindowState::FULLSCREEN)
         {
             auto r = SDL_SetWindowFullscreen(window, true);
             if (!r)
@@ -244,7 +244,7 @@ namespace pkzo
 
         switch (state)
         {
-            case State::WINDOW:
+            case WindowState::WINDOW:
             {
                 auto r = SDL_RestoreWindow(window);
                 if (!r)
@@ -253,7 +253,7 @@ namespace pkzo
                 }
                 break;
             }
-            case State::MINIMIZED:
+            case WindowState::MINIMIZED:
             {
                 auto r = SDL_MinimizeWindow(window);
                 if (!r)
@@ -262,7 +262,7 @@ namespace pkzo
                 }
                 break;
             }
-            case State::MAXIMIZED:
+            case WindowState::MAXIMIZED:
             {
                 auto r = SDL_MaximizeWindow(window);
                 if (!r)
@@ -271,7 +271,7 @@ namespace pkzo
                 }
                 break;
             }
-            case State::FULLSCREEN:
+            case WindowState::FULLSCREEN:
                 std::unreachable();
         }
     }
@@ -358,25 +358,5 @@ namespace pkzo
     {
         draw_signal.emit();
         if (gl_context) gl_context->swap_buffers();
-    }
-
-    std::ostream& operator << (std::ostream& stream, Window::State value)
-    {
-        return magic_enum::ostream_operators::operator<<(stream, value);
-    }
-
-    std::istream& operator >> (std::istream& stream, Window::State& value)
-    {
-        return magic_enum::istream_operators::operator>>(stream, value);
-    }
-
-    std::ostream& operator << (std::ostream& stream, Window::Api value)
-    {
-        return magic_enum::ostream_operators::operator<<(stream, value);
-    }
-
-    std::istream& operator >> (std::istream& stream, Window::Api& value)
-    {
-        return magic_enum::istream_operators::operator>>(stream, value);
     }
 }

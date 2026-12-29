@@ -22,30 +22,18 @@
 #pragma once
 #include <pkzo/config.h>
 
-#include "enum_helpers.h"
+#include "enums.h"
 
 namespace pkzo
 {
     class PKZO_API SdlSentry
     {
     public:
-        enum class Subsystem
-        {
-            AUDIO    = bit(0),
-            VIDEO    = bit(1),
-            JOYSTICK = bit(2),
-            HAPTIC   = bit(3),
-            GAMEPAD  = bit(4),
-            EVENTS   = bit(5),
-            SENSOR   = bit(6),
-            CAMERA   = bit(7)
-        };
-
-        explicit SdlSentry(Subsystem subsystem);
+        explicit SdlSentry(SdlSubsystem subsystem);
         ~SdlSentry();
 
     private:
-        Subsystem subsystem;
+        SdlSubsystem subsystem;
 
         SdlSentry(const SdlSentry&) = delete;
         SdlSentry& operator = (const SdlSentry&) = delete;

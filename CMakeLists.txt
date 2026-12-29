@@ -18,17 +18,18 @@ include(CTest)
 # pkzo library
 set(PKZO_HEADERS
     "${CMAKE_CURRENT_BINARY_DIR}/pkzo/config.h"
-    pkzo/Window.h
-    pkzo/Display.h
-    pkzo/Mouse.h
-    pkzo/Keyboard.h
-    pkzo/Texture.h
-    pkzo/events.h
     pkzo/dialogs.h
+    pkzo/Display.h
+    pkzo/events.h
+    pkzo/Keyboard.h
+    pkzo/Mouse.h
+    pkzo/Texture.h
+    pkzo/Window.h
 )
 
 add_library(pkzo
     pkzo/Display.cpp
+    pkzo/enums.cpp
     pkzo/events.cpp
     pkzo/GlContext.cpp
     pkzo/Keyboard.cpp

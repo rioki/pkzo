@@ -28,25 +28,23 @@
 
 namespace pkzo
 {
-    auto to_sdl(SdlSentry::Subsystem subsystem)
+    auto to_sdl(SdlSubsystem subsystem)
     {
-        using enum SdlSentry::Subsystem;
-
         auto flags = SDL_InitFlags{0};
 
-        if ((subsystem & AUDIO)    == AUDIO)    flags |= SDL_INIT_AUDIO;
-        if ((subsystem & VIDEO)    == VIDEO)    flags |= SDL_INIT_VIDEO;
-        if ((subsystem & JOYSTICK) == JOYSTICK) flags |= SDL_INIT_JOYSTICK;
-        if ((subsystem & HAPTIC)   == HAPTIC)   flags |= SDL_INIT_HAPTIC;
-        if ((subsystem & GAMEPAD)  == GAMEPAD)  flags |= SDL_INIT_GAMEPAD;
-        if ((subsystem & EVENTS)   == EVENTS)   flags |= SDL_INIT_EVENTS;
-        if ((subsystem & SENSOR)   == SENSOR)   flags |= SDL_INIT_SENSOR;
-        if ((subsystem & CAMERA)   == CAMERA)   flags |= SDL_INIT_CAMERA;
+        if ((subsystem & SdlSubsystem::AUDIO)    == SdlSubsystem::AUDIO)    flags |= SDL_INIT_AUDIO;
+        if ((subsystem & SdlSubsystem::VIDEO)    == SdlSubsystem::VIDEO)    flags |= SDL_INIT_VIDEO;
+        if ((subsystem & SdlSubsystem::JOYSTICK) == SdlSubsystem::JOYSTICK) flags |= SDL_INIT_JOYSTICK;
+        if ((subsystem & SdlSubsystem::HAPTIC)   == SdlSubsystem::HAPTIC)   flags |= SDL_INIT_HAPTIC;
+        if ((subsystem & SdlSubsystem::GAMEPAD)  == SdlSubsystem::GAMEPAD)  flags |= SDL_INIT_GAMEPAD;
+        if ((subsystem & SdlSubsystem::EVENTS)   == SdlSubsystem::EVENTS)   flags |= SDL_INIT_EVENTS;
+        if ((subsystem & SdlSubsystem::SENSOR)   == SdlSubsystem::SENSOR)   flags |= SDL_INIT_SENSOR;
+        if ((subsystem & SdlSubsystem::CAMERA)   == SdlSubsystem::CAMERA)   flags |= SDL_INIT_CAMERA;
 
         return flags;
     }
 
-    SdlSentry::SdlSentry(Subsystem s)
+    SdlSentry::SdlSentry(SdlSubsystem s)
     : subsystem(s)
     {
         auto result = SDL_InitSubSystem(to_sdl(subsystem));
