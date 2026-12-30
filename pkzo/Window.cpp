@@ -25,7 +25,6 @@
 #include <ostream>
 
 #include <SDL3/SDL.h>
-#include <magic_enum/magic_enum_iostream.hpp>
 #include <rsig/rsig.h>
 #include <tinyformat.h>
 

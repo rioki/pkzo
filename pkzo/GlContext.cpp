@@ -22,13 +22,10 @@
 #include "GlContext.h"
 
 #include <cassert>
-#include <istream>
-#include <ostream>
 #include <stdexcept>
 #include <utility>
 
 #include <SDL3/SDL.h>
-#include <magic_enum/magic_enum_iostream.hpp>
 
 namespace pkzo
 {
@@ -77,22 +74,22 @@ namespace pkzo
         }
     }
 
-    GlContext::VSync to_vsync(int interval)
+    VSync to_vsync(int interval)
     {
         if (interval < 0)
         {
-            return GlContext::VSync::ADAPTIVE;
+            return VSync::ADAPTIVE;
         }
 
         if (interval > 0)
         {
-            return GlContext::VSync::ENABLED;
+            return VSync::ENABLED;
         }
 
-        return GlContext::VSync::DISABLED;
+        return VSync::DISABLED;
     }
 
-    GlContext::VSync GlContext::get_vsync() const
+    VSync GlContext::get_vsync() const
     {
         auto interval = 0;
         auto r = SDL_GL_GetSwapInterval(&interval);
@@ -104,15 +101,15 @@ namespace pkzo
         return to_vsync(interval);
     }
 
-    auto to_interval(GlContext::VSync vsync)
+    auto to_interval(VSync vsync)
     {
         switch (vsync)
         {
-            case GlContext::VSync::DISABLED:
+            case VSync::DISABLED:
                 return 0;
-            case GlContext::VSync::ENABLED:
+            case VSync::ENABLED:
                 return 1;
-            case GlContext::VSync::ADAPTIVE:
+            case VSync::ADAPTIVE:
                 return -1;
             default:
                 std::unreachable();
@@ -127,15 +124,5 @@ namespace pkzo
         {
             throw std::runtime_error(SDL_GetError());
         }
-    }
-
-    std::ostream& operator << (std::ostream& stream, GlContext::VSync value)
-    {
-        return magic_enum::ostream_operators::operator<<(stream, value);
-    }
-
-    std::istream& operator >> (std::istream& stream, GlContext::VSync& value)
-    {
-        return magic_enum::istream_operators::operator>>(stream, value);
     }
 }

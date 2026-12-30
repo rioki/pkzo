@@ -22,9 +22,9 @@
 #pragma once
 #include <pkzo/config.h>
 
-#include <magic_enum/magic_enum.hpp>
-#include <magic_enum/magic_enum_iostream.hpp>
-#include <magic_enum/magic_enum_bitwise.hpp>
+#include <cstdint>
+
+#include <iosfwd>
 
 namespace pkzo
 {
@@ -50,6 +50,15 @@ namespace pkzo
     };
     PKZO_API std::ostream& operator << (std::ostream& stream, GraphicsApi value);
     PKZO_API std::istream& operator >> (std::istream& stream, GraphicsApi& value);
+
+    enum class VSync
+    {
+        DISABLED,
+        ENABLED,
+        ADAPTIVE
+    };
+    PKZO_API std::ostream& operator << (std::ostream& stream, VSync value);
+    PKZO_API std::istream& operator >> (std::istream& stream, VSync& value);
 
     enum class KeyMod : std::uint8_t
     {
@@ -186,6 +195,8 @@ namespace pkzo
         BROWSER_REFRESH,
         BROWSER_SEARCH
     };
+    PKZO_API std::ostream& operator << (std::ostream& stream, Key value);
+    PKZO_API std::istream& operator >> (std::istream& stream, Key& value);
 
     enum class MouseButton : std::uint8_t
     {
@@ -222,6 +233,8 @@ namespace pkzo
         BUTTON31,
         BUTTON32
     };
+    PKZO_API std::ostream& operator << (std::ostream& stream, MouseButton value);
+    PKZO_API std::istream& operator >> (std::istream& stream, MouseButton& value);
 
     enum class SdlSubsystem
     {

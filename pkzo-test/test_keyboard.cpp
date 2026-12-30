@@ -28,8 +28,6 @@
 #include <utility>
 #include <vector>
 
-using namespace magic_enum::iostream_operators;
-using namespace magic_enum::bitwise_operators;
 
 using KeyEvent = std::pair<pkzo::KeyMod, pkzo::Key>;
 

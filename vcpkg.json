@@ -6,7 +6,6 @@
 	  "gtest",
     "rsig",
     "tinyformat",
-    "magic-enum",
     {
       "name": "sdl3",
       "default-features": false,

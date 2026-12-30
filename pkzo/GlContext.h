@@ -22,7 +22,7 @@
 #pragma once
 #include <pkzo/config.h>
 
-#include <iosfwd>
+#include <pkzo/enums.h>
 
 struct SDL_Window;
 struct SDL_GLContextState;
@@ -36,13 +36,6 @@ namespace pkzo
     public:
         using Proc = void (*)();
         using ProcResolver = Proc (*)(const char*);
-
-        enum class VSync
-        {
-            DISABLED,
-            ENABLED,
-            ADAPTIVE
-        };
 
         static ProcResolver get_proc_resolver();
 
@@ -66,7 +59,4 @@ namespace pkzo
 
         friend class Window;
     };
-
-    PKZO_API std::ostream& operator << (std::ostream& stream, GlContext::VSync value);
-    PKZO_API std::istream& operator >> (std::istream& stream, GlContext::VSync& value);
 }

@@ -8,7 +8,6 @@ option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 
 find_package(glm CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
-find_package(magic_enum CONFIG REQUIRED)
 
 find_path(RSIG_INCLUDE_DIRS "rsig/rsig.h" REQUIRED)
 find_path(TINYFORMAT_INCLUDE_DIRS "tinyformat.h" REQUIRED)
@@ -52,7 +51,7 @@ target_include_directories(pkzo PUBLIC
     $<INSTALL_INTERFACE:include>
 )
 target_compile_definitions(pkzo PRIVATE PKZO_BUILD)
-target_link_libraries(pkzo PUBLIC glm::glm SDL3::SDL3 magic_enum::magic_enum)
+target_link_libraries(pkzo PUBLIC glm::glm SDL3::SDL3)
 set_target_properties(pkzo PROPERTIES PUBLIC_HEADER "${PKZO_HEADERS}")
 
 # pkzo test

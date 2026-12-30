@@ -32,6 +32,7 @@ namespace
 {
     using pkzo::Window;
     using pkzo::GlContext;
+    using pkzo::VSync;
 
     static_assert(!std::is_copy_constructible_v<GlContext>);
     static_assert(!std::is_copy_assignable_v<GlContext>);
@@ -39,15 +40,15 @@ namespace
     TEST(GlContextTest, vsync_stream_operators)
     {
         auto stream = std::stringstream{};
-        EXPECT_EQ(&(stream << GlContext::VSync::DISABLED << ' '
-                           << GlContext::VSync::ENABLED << ' '
-                           << GlContext::VSync::ADAPTIVE), &stream);
+        EXPECT_EQ(&(stream << VSync::DISABLED << ' '
+                           << VSync::ENABLED << ' '
+                           << VSync::ADAPTIVE), &stream);
         EXPECT_EQ(stream.str(), "DISABLED ENABLED ADAPTIVE");
 
-        for (const auto expected : {GlContext::VSync::DISABLED, GlContext::VSync::ENABLED,
-                                    GlContext::VSync::ADAPTIVE})
+        for (const auto expected : {VSync::DISABLED, VSync::ENABLED,
+                                    VSync::ADAPTIVE})
         {
-            auto value = GlContext::VSync{};
+            auto value = VSync{};
             EXPECT_EQ(&(stream >> value), &stream);
             EXPECT_FALSE(stream.fail());
             EXPECT_EQ(value, expected);
@@ -59,11 +60,29 @@ namespace
         for (const auto* input : {"UNKNOWN", "enabled", "0", ""})
         {
             auto stream = std::istringstream{input};
-            auto value = GlContext::VSync::ADAPTIVE;
+            auto value = VSync::ADAPTIVE;
             stream >> value;
             EXPECT_TRUE(stream.fail());
-            EXPECT_EQ(value, GlContext::VSync::ADAPTIVE);
+            EXPECT_EQ(value, VSync::ADAPTIVE);
         }
+    }
+
+    TEST(GlContextTest, invalid_vsync_output)
+    {
+        auto stream = std::ostringstream{};
+        EXPECT_EQ(&(stream << static_cast<VSync>(-1)), &stream);
+        EXPECT_TRUE(stream.fail());
+        EXPECT_TRUE(stream.str().empty());
+    }
+
+    TEST(GlContextTest, failed_vsync_input_preserves_value)
+    {
+        auto stream = std::istringstream{"ENABLED"};
+        stream.setstate(std::ios::failbit);
+        auto value = VSync::ADAPTIVE;
+        EXPECT_EQ(&(stream >> value), &stream);
+        EXPECT_TRUE(stream.fail());
+        EXPECT_EQ(value, VSync::ADAPTIVE);
     }
 
     TEST(GlContextTest, make_current)
@@ -118,7 +137,7 @@ namespace
 
     // Swap control is driver-dependent. Unsupported modes are not failures
     // of the wrapper, but a successful setter must round-trip correctly.
-    class VSyncTest : public testing::TestWithParam<GlContext::VSync> {};
+    class VSyncTest : public testing::TestWithParam<VSync> {};
 
     TEST_P(VSyncTest, round_trip)
     {
@@ -140,7 +159,7 @@ namespace
     }
 
     INSTANTIATE_TEST_SUITE_P(GlContextTest, VSyncTest,
-        testing::Values(GlContext::VSync::DISABLED,
-                        GlContext::VSync::ENABLED,
-                        GlContext::VSync::ADAPTIVE));
+        testing::Values(VSync::DISABLED,
+                        VSync::ENABLED,
+                        VSync::ADAPTIVE));
 }
