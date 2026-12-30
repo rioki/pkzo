@@ -1,36 +1,18 @@
-// C++ Standard Next Generation
-// Stuff that will be in the C++ standard, but available today.
-// Copyright 2025-2026 Sean Farrell <sean.farrell@rioki.org>
+// scope helpers
+// Copyright 2025 Sean Farrell
 //
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-// THE SOFTWARE.
+// This program is free software. It comes without any warranty, to
+// the extent permitted by applicable law. You can redistribute it
+// and/or modify it under the terms of the Do What The Fuck You Want
+// To Public License, Version 2, as published by Sam Hocevar. See
+// http://www.wtfpl.net/ for more details.
 
 #pragma once
 
-#include <concepts>
 #include <exception>
-#include <filesystem>
-#include <memory>
-#include <string>
-#include <type_traits>
 #include <utility>
 
-namespace stdng
+namespace scope
 {
     //! Invokes a callable when leaving scope unless released.
     //!
@@ -170,19 +152,4 @@ namespace stdng
         scope_success(const scope_success&)            = delete;
         scope_success& operator=(const scope_success&) = delete;
     };
-
-    template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
-    template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
-
-    template <typename E>
-    requires std::is_enum_v<E>
-    constexpr auto to_underlying(E value) noexcept
-    {
-        return static_cast<std::underlying_type_t<E>>(value);
-    }
-
-    template <std::integral T>
-    constexpr auto bit(T n) {
-        return T(1) << n;
-    }
 }

@@ -28,7 +28,7 @@
 #include <rsig/rsig.h>
 #include <tinyformat.h>
 
-#include "stdng.h"
+#include "scope.h"
 #include "GlContext.h"
 
 namespace pkzo
@@ -55,7 +55,7 @@ namespace pkzo
         {
             throw std::runtime_error(SDL_GetError());
         }
-        auto props_cleanup = stdng::scope_exit([&] {
+        auto props_cleanup = scope::scope_exit([&] {
             SDL_DestroyProperties(props);
         });
 
@@ -82,7 +82,7 @@ namespace pkzo
             throw std::runtime_error(SDL_GetError());
         }
 
-        auto window_cleanup = stdng::scope_fail([&] {
+        auto window_cleanup = scope::scope_fail([&] {
             SDL_DestroyWindow(window);
         });
 

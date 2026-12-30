@@ -24,7 +24,7 @@
 #include <SDL3/SDL.h>
 #include <stdexcept>
 
-#include "stdng.h"
+#include "scope.h"
 
 namespace pkzo
 {
@@ -45,7 +45,7 @@ namespace pkzo
         {
             throw std::runtime_error(SDL_GetError());
         }
-        auto cleanup = stdng::scope_exit([&] {
+        auto cleanup = scope::scope_exit([&] {
             SDL_free(displays);
         });
 
